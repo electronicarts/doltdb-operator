@@ -21,6 +21,10 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "doltdb-operator.serviceAccountName" . }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       terminationGracePeriodSeconds: 10
       containers:
         - name: {{ .Chart.Name }}
@@ -42,7 +46,11 @@ spec:
                 fieldRef:
                   fieldPath: metadata.namespace
           securityContext:
+            {{- if .Values.securityContext }}
+            {{- toYaml .Values.securityContext | nindent 12 }}
+            {{- else }}
             allowPrivilegeEscalation: false
+            {{- end }}
           livenessProbe:
             httpGet:
               path: /healthz

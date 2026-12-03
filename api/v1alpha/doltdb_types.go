@@ -33,6 +33,11 @@ type DoltDBSpec struct {
 	// PodSecurityContext defines the security context for the pod.
 	// +optional
 	PodSecurityContext v1.PodSecurityContext `json:"securityContext,omitempty"`
+	// ContainerSecurityContext defines the security context for the Dolt server container and its init container.
+	// Together with securityContext, this lets the pods meet the Pod Security "restricted" profile
+	// (allowPrivilegeEscalation: false, capabilities dropped), which pod-level settings alone cannot.
+	// +optional
+	ContainerSecurityContext *v1.SecurityContext `json:"containerSecurityContext,omitempty"`
 	// PodAnnotations defines the annotations for the pod.
 	// +optional
 	PodAnnotations map[string]string `json:"podAnnotations,omitempty"`

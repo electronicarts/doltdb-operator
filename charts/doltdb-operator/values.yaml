@@ -43,10 +43,15 @@ serviceAccount:
 
 podAnnotations: {}
 
+# -- Pod security context for the operator pod. The image runs as 65532:65532.
 podSecurityContext: {}
-  # fsGroup: 2000
+  # runAsNonRoot: true
+  # seccompProfile:
+  #   type: RuntimeDefault
 
+# -- Security context for the operator container. When empty, the container gets allowPrivilegeEscalation: false.
 securityContext: {}
+  # allowPrivilegeEscalation: false
   # capabilities:
   #   drop:
   #   - ALL

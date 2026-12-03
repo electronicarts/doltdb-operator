@@ -25,10 +25,10 @@ A Helm chart for Kubernetes deployment of Dolt operator
 | leaderElection.namespace | string | `""` | The namespace where the leader election ConfigMap will be created. If empty, uses the operator's namespace. For multi-instance deployments in the same namespace, leave this empty. For multi-instance deployments across different namespaces, set to a shared namespace. |
 | nameOverride | string | `""` |  |
 | podAnnotations | object | `{}` |  |
-| podSecurityContext | object | `{}` |  |
+| podSecurityContext | object | `{}` | Pod security context for the operator pod. The image runs as 65532:65532. |
 | replicas | int | `1` |  |
 | resources | object | `{}` |  |
-| securityContext | object | `{}` |  |
+| securityContext | object | `{}` | Security context for the operator container. When empty, the container gets allowPrivilegeEscalation: false. |
 | serviceAccount.annotations | object | `{}` |  |
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `""` |  |
