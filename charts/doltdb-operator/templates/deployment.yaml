@@ -46,11 +46,7 @@ spec:
                 fieldRef:
                   fieldPath: metadata.namespace
           securityContext:
-            {{- if .Values.securityContext }}
-            {{- toYaml .Values.securityContext | nindent 12 }}
-            {{- else }}
-            allowPrivilegeEscalation: false
-            {{- end }}
+            {{- toYaml (mergeOverwrite (dict "allowPrivilegeEscalation" false) (deepCopy .Values.securityContext)) | nindent 12 }}
           livenessProbe:
             httpGet:
               path: /healthz

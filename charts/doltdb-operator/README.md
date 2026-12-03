@@ -28,7 +28,7 @@ A Helm chart for Kubernetes deployment of Dolt operator
 | podSecurityContext | object | `{}` | Pod security context for the operator pod. The image runs as 65532:65532. |
 | replicas | int | `1` |  |
 | resources | object | `{}` |  |
-| securityContext | object | `{}` | Security context for the operator container. When empty, the container gets allowPrivilegeEscalation: false. |
+| securityContext | object | `{}` | Security context for the operator container, merged over a default of allowPrivilegeEscalation: false. |
 | serviceAccount.annotations | object | `{}` |  |
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `""` |  |
