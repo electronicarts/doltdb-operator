@@ -14,6 +14,7 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/utils/clock"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
@@ -24,11 +25,14 @@ import (
 type Reconciler struct {
 	client.Client
 	Scheme *runtime.Scheme
+	// Clock is the time source. NewReconciler sets the real clock; tests
+	// replace it with a fake so schedule decisions are deterministic.
+	Clock clock.PassiveClock
 }
 
 // NewReconciler creates a new Reconciler.
 func NewReconciler(client client.Client, scheme *runtime.Scheme) *Reconciler {
-	return &Reconciler{Client: client, Scheme: scheme}
+	return &Reconciler{Client: client, Scheme: scheme, Clock: clock.RealClock{}}
 }
 
 // Reconcile evaluates the cron schedule and creates a Backup if due.
@@ -38,7 +42,7 @@ func (r *Reconciler) Reconcile(
 ) (ctrl.Result, error) {
 	logger := log.FromContext(ctx)
 
-	now := time.Now()
+	now := r.Clock.Now()
 	lastTime := LastScheduleTime(bs)
 
 	schedule, err := cron.ParseStandard(bs.Spec.Schedule)
