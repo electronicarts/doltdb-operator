@@ -168,6 +168,7 @@ func doltContainers(doltdb *doltv1alpha.DoltDB) []corev1.Container {
 			ReadinessProbe:  doltReadinessProbe(doltdb.Spec.Probes.ReadinessProbe, doltdb.Spec.Server.Listener),
 			LivenessProbe:   doltLivenessProbe(doltdb.Spec.Probes.LivenessProbe, doltdb.Spec.Server.Listener),
 			Lifecycle:       lifecycle,
+			SecurityContext: doltdb.Spec.ContainerSecurityContext,
 		},
 	}
 
@@ -210,6 +211,7 @@ fi
 			WorkingDir:      DoltDataMountPath,
 			Env:             doltEnv(doltdb),
 			VolumeMounts:    doltVolumeMounts(),
+			SecurityContext: doltdb.Spec.ContainerSecurityContext,
 		},
 	}
 

@@ -43,16 +43,18 @@ serviceAccount:
 
 podAnnotations: {}
 
+# -- Pod security context for the operator pod. The image runs as 65532:65532.
 podSecurityContext: {}
-  # fsGroup: 2000
+  # runAsNonRoot: true
+  # seccompProfile:
+  #   type: RuntimeDefault
 
+# -- Security context for the operator container, merged over a default of allowPrivilegeEscalation: false.
 securityContext: {}
   # capabilities:
   #   drop:
   #   - ALL
   # readOnlyRootFilesystem: true
-  # runAsNonRoot: true
-  # runAsUser: 1000
 
 resources: {}
   # We usually recommend not to specify default resources and to leave this as a conscious

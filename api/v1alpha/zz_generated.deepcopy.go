@@ -588,6 +588,11 @@ func (in *DoltDBSpec) DeepCopyInto(out *DoltDBSpec) {
 		copy(*out, *in)
 	}
 	in.PodSecurityContext.DeepCopyInto(&out.PodSecurityContext)
+	if in.ContainerSecurityContext != nil {
+		in, out := &in.ContainerSecurityContext, &out.ContainerSecurityContext
+		*out = new(v1.SecurityContext)
+		(*in).DeepCopyInto(*out)
+	}
 	if in.PodAnnotations != nil {
 		in, out := &in.PodAnnotations, &out.PodAnnotations
 		*out = make(map[string]string, len(*in))

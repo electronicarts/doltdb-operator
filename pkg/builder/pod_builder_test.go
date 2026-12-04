@@ -192,6 +192,57 @@ func TestDoltPodTemplateSpec(t *testing.T) {
 			},
 		},
 		{
+			name: "without container security context",
+			doltdb: &doltv1alpha.DoltDB{
+				ObjectMeta: objMeta,
+				Spec:       doltv1alpha.DoltDBSpec{},
+			},
+			validate: func(t *testing.T, podSpec corev1.PodSpec) {
+				for _, c := range append(podSpec.InitContainers, podSpec.Containers...) {
+					if c.SecurityContext != nil {
+						t.Errorf("container %s: expected no security context, got %v", c.Name, c.SecurityContext)
+					}
+				}
+			},
+		},
+		{
+			name: "with container security context",
+			doltdb: &doltv1alpha.DoltDB{
+				ObjectMeta: objMeta,
+				Spec: doltv1alpha.DoltDBSpec{
+					PodSecurityContext: corev1.PodSecurityContext{
+						RunAsNonRoot:   ptr.To(true),
+						RunAsUser:      ptr.To(int64(1000)),
+						SeccompProfile: &corev1.SeccompProfile{Type: corev1.SeccompProfileTypeRuntimeDefault},
+					},
+					ContainerSecurityContext: &corev1.SecurityContext{
+						AllowPrivilegeEscalation: ptr.To(false),
+						Capabilities:             &corev1.Capabilities{Drop: []corev1.Capability{"ALL"}},
+					},
+				},
+			},
+			validate: func(t *testing.T, podSpec corev1.PodSpec) {
+				if podSpec.SecurityContext == nil || !ptr.Deref(podSpec.SecurityContext.RunAsNonRoot, false) {
+					t.Error("pod security context not propagated")
+				}
+				if len(podSpec.InitContainers) == 0 {
+					t.Fatal("expected an init container")
+				}
+				for _, c := range append(podSpec.InitContainers, podSpec.Containers...) {
+					sc := c.SecurityContext
+					if sc == nil {
+						t.Fatalf("container %s: security context not set", c.Name)
+					}
+					if ptr.Deref(sc.AllowPrivilegeEscalation, true) {
+						t.Errorf("container %s: allowPrivilegeEscalation should be false", c.Name)
+					}
+					if sc.Capabilities == nil || len(sc.Capabilities.Drop) != 1 || sc.Capabilities.Drop[0] != "ALL" {
+						t.Errorf("container %s: capabilities should drop ALL, got %v", c.Name, sc.Capabilities)
+					}
+				}
+			},
+		},
+		{
 			name: "with node selector",
 			doltdb: &doltv1alpha.DoltDB{
 				ObjectMeta: objMeta,
