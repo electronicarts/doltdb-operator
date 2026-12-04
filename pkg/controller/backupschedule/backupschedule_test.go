@@ -13,6 +13,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
+	clocktesting "k8s.io/utils/clock/testing"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
@@ -190,16 +191,20 @@ func TestBuildBackup_MissingSchemeRegistration(t *testing.T) {
 
 func TestReconcile_NotYetDue(t *testing.T) {
 	scheme := newScheme(t)
-	// Created just now with hourly cron — next run is ~1h away
-	created := time.Now().Add(-5 * time.Minute)
+	// Fixed clock: with time.Now, a run in the first 5 minutes of an hour put
+	// the creation time in the previous hour, so the backup was already due.
+	now := time.Date(2025, 6, 15, 10, 30, 0, 0, time.UTC)
+	// Created 5 minutes ago with hourly cron: next run is 11:00, 30m away.
+	created := now.Add(-5 * time.Minute)
 	bs := newBackupSchedule("test-schedule", "0 * * * *", created)
 
 	fakeClient := newFakeClient(scheme, bs)
 	r := NewReconciler(fakeClient, scheme)
+	r.Clock = clocktesting.NewFakePassiveClock(now)
 
 	result, err := r.Reconcile(context.Background(), bs)
 	assert.NoError(t, err)
-	assert.True(t, result.RequeueAfter > 0, "should requeue for future schedule")
+	assert.Equal(t, 30*time.Minute, result.RequeueAfter, "should requeue until the next run")
 
 	// No Backup should be created
 	var backups doltv1alpha.BackupList
